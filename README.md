@@ -47,4 +47,4 @@ Out of scope: cart/checkout, live pricing/SKUs/inventory, payment processing, fu
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+All rights reserved. This repository is public for portfolio purposes; no license is granted to copy, modify, distribute, or use this code or its content.
