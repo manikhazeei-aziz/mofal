@@ -1,7 +1,8 @@
 ---
 title: Pre-Spec Documentation Review — Fixes Needed
-status: draft
+status: applied
 created: 2026-08-06
+resolved: 2026-08-06
 scope: brief.md, prd.md, DESIGN.md, EXPERIENCE.md, ARCHITECTURE-SPINE.md, SPEC.md
 purpose: Catalog every gap, inconsistency, and standards shortfall found across the BMAD planning artifacts (brief → PRD → UX → Architecture → SPEC) so fixes can be applied deliberately, in order, before Epics/Stories generation begins. NO CHANGES HAVE BEEN MADE YET — this is a findings document only.
 ---
@@ -154,4 +155,19 @@ Given dependencies between findings, resolve in this order to avoid rework:
 9. **Add responsive breakpoints + returning-visitor storage mechanism** (U-3 / P-4) — needed before component build begins.
 10. **Sweep remaining LOW/MEDIUM items** (glossary mapping, brief status flag, structural seed additions, Deferred table growth) as a final consistency pass.
 
-No changes have been made to any source document. This file is the complete punch list — once you confirm the fix order (or reprioritize), I can apply them document-by-document.
+## 8. Resolution Log (2026-08-06)
+
+All findings above have been applied directly to the five source documents (brief.md, prd.md, DESIGN.md, EXPERIENCE.md, ARCHITECTURE-SPINE.md) and propagated into SPEC.md. Key resolutions, for traceability:
+
+- **Archive status** (X-1/B-1/P-1/S-3): defined as a maker-initiated withdrawal (never a kiln casualty, unrelated to Firing age); renders like `sold` with a distinct `STATUS: ARCHIVE` tag. New PRD FR-18.
+- **Audio autoplay control** (X-2/P-2/U-1/S-1): new PRD FR-19 — audio defaults to muted, persistent mute/unmute control required (WCAG 1.4.2). The `[OPEN]` tag in EXPERIENCE.md was narrowed to cover only the *specific sound-to-stage assignment*, not the control requirement, and SPEC.md's Deferred section now carries that narrowed scope forward explicitly instead of silently dropping it.
+- **Five-dot → N-dot** (X-3): all five documents now specify "one dot per `stage_media` entry (2 to 5+)" instead of a fixed five.
+- **Muted-text contrast** (X-7/U-2): DESIGN.md token changed `#767676` → `#666666` (~5.1:1, WCAG AA compliant).
+- **Season derivation + batch size** (X-4/B-2/B-3/P-3/P-4/A-2): new Architecture AD-2b (computed at build time from `Firing.date`, Northern Hemisphere meteorological mapping, flagged as an explicit deferred-verification assumption); FR-15 batch size set to 5/5.
+- **Fingerprint callout data** (X-5/B-4/P-...): new `callouts` field on `Piece` in PRD data model; PRD FR-9 and EXPERIENCE.md/DESIGN.md updated for `Tab`/`:focus-visible` keyboard parity with hover.
+- **Analytics/instrumentation** (X-6/P-5/A-1/S-4): new Architecture AD-7 (Plausible, cookie-free) and new PRD FR-20; SPEC.md Success signal now states the dependency explicitly.
+- **Architecture NFR gaps** (A-3–A-7): new AD-8 (build/secrets pinning), AD-9 (CSP/security headers), Testing & CI Stance section, `src/lib/` structural seed additions, Deferred table grown from 1 row to 5.
+- **Breakpoints + returning-visitor storage** (U-3/P-4): single `768px` breakpoint documented in EXPERIENCE.md; FR-10 specifies `localStorage` key `kilnseye_visited`, no expiry.
+- **Remaining low/medium sweep**: brief.md promoted to `status: final`, stale open-question resolved; PRD glossary now maps brief-language stage names to the enum; PRD gained a full NFR section (§9) and minimum `stage_media` length (2) on FR-17.
+
+No further action needed unless a decision documented above (e.g., Northern Hemisphere season assumption, Plausible as the analytics choice, the 768px breakpoint) needs to be revisited with new information.

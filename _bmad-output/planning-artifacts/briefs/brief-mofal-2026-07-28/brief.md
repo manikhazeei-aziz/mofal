@@ -1,8 +1,8 @@
 ---
 title: The Kiln's Eye (Pottery Website)
-status: draft
+status: final
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-08-06
 ---
 
 # Product Brief: The Kiln's Eye
@@ -26,8 +26,8 @@ A pottery website that inverts standard e-commerce by making **the making proces
 ### Browsing: "The Kiln Log"
 - Vertical, chronological journal of kiln firings (e.g., "Firing No. 17").
 - Secondary, understated "Browse by Type" toggle.
-- Archive handling: Loads 5-6 recent firings. 
-- [ASSUMPTION] A subtle, sticky timeline spine on the side of the screen allows users to jump to past years/seasons without heavy pagination.
+- Archive handling: Loads 5 recent firings initially; each "Load earlier firings" action fetches 5 more.
+- [ASSUMPTION] A subtle, sticky timeline spine on the side of the screen allows users to jump to past years/seasons without heavy pagination. "Season" is a computed label (meteorological seasons derived from `Firing.date`, Northern Hemisphere mapping — see PRD Data Model field notes and Architecture AD-2b), not a separate authored field.
 - **Treatment of Lost Pieces:** Placed in the grid alongside survivors, but rendered as a muted, desaturated (near-greyscale) still of their last known stage. Includes a single short maker's note (e.g., "Cracked in the cooling"). Reads as part of the story, not a UI error state.
 
 ### The Product Page: "The Unfiring"
@@ -36,8 +36,8 @@ A pottery website that inverts standard e-commerce by making **the making proces
 - **Sensory layers:** 
   - Simulated haptic resistance (backward scroll feels heavier).
   - Contextual soundscapes (wheel hum, kiln click, silence at finished rest).
-  - Human fingerprint callouts on hover.
-- **Mobile handling:** [ASSUMPTION] Vertical scrolling will be hijacked to scrub the timeline, keeping the image pinned, to avoid native horizontal swipe gesture conflicts. A fallback 5-dot tap target is present.
+  - Human fingerprint callouts on hover (authored per-piece as a `callouts` list — see PRD §5 Data Model).
+- **Mobile handling:** [ASSUMPTION] Vertical scrolling will be hijacked to scrub the timeline, keeping the image pinned, to avoid native horizontal swipe gesture conflicts. A fallback dot tap target is present, one dot per available stage (2 to 5+, matching `stage_media` length — never a fixed count).
 
 ## 4. Content Pipeline & Reality
 - **Studio Capture:** [ASSUMPTION] To avoid wet-hands friction, use a Bluetooth remote/voice-triggered phone on a tripod, or a cheap motion-activated action cam for active throwing stages.
@@ -50,6 +50,7 @@ A pottery website that inverts standard e-commerce by making **the making proces
 ## 5. Data Architecture
 **Firing is the top-level object.** The schema explicitly leaves empty seats for Phase 2 e-commerce fields (`price`, `sku`, `inventory`).
 - `status` field drives visibility states: `"available"`, `"sold"`, `"lost"`, `"archive"`.
+- `"archive"` is a maker-initiated withdrawal: a finished piece (never a kiln casualty) that the potter has chosen to retire from sale — kept, gifted, or otherwise taken off the market. It is not triggered by age or by pagination; a piece stays `"available"` indefinitely regardless of how far back its Firing sits in the log. Archived pieces read and display exactly like `"sold"` pieces (full color, still linked to their Unfiring page) except for the tag text itself. See PRD §5 Field notes and §4.2/§4.3 FRs for exact rendering rules.
 - This ensures Phase 2 is a UI bolt-on, not a data rewrite.
 
 ## 6. Out of Scope (Phase 1)
@@ -59,4 +60,4 @@ A pottery website that inverts standard e-commerce by making **the making proces
 - Deep Search (Type toggle handles this for now)
 
 ## 7. Open Technical Questions
-- **Tech Stack & CMS:** [ASSUMPTION] To keep Phase 1 lean and aligned with the "batch" nature of unloading a kiln, we will use a static site generator (like Next.js or Astro) fed by local Markdown/JSON files. We will NOT stand up a headless CMS (Sanity/Contentful) yet.
+- **Tech Stack & CMS:** Resolved — see `ARCHITECTURE-SPINE.md` AD-1/AD-2. Astro (SSG) with Decap CMS writing structured Markdown/JSON directly to the Git repository. No headless CMS (Sanity/Contentful) is used.
