@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Baseline security headers (AD-9). CSP directive string is a placeholder —
+# the exact allowlist (Cloudinary CDN, plausible.io, Netlify Identity, Snipcart
+# once Phase 2 activates) is explicitly deferred until those origins are
+# provisioned in later stories.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://unpkg.com"

@@ -56,6 +56,18 @@
         margin-bottom: 40px;
     }
 
+    /* Subtle grain so the placeholder gradients read as material studies,
+       not flat color swatches */
+    .viewer-container::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.05;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    }
+
     .stage-image {
         position: absolute;
         top: 0;
@@ -72,7 +84,9 @@
         letter-spacing: 4px;
         opacity: 0;
         pointer-events: none;
-        /* No transition here. Driven entirely by JS to ensure immediate response to scrubber */
+        /* Short transition smooths autoplay/drift steps without adding
+           perceptible lag to direct thumb drags. */
+        transition: opacity 0.08s linear;
     }
 
     #stage-0 { background: linear-gradient(135deg, #a08c75, #7a6652); } 
@@ -177,6 +191,17 @@
         position: relative;
     }
 
+    .track-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        background: var(--color-ember);
+        opacity: 0.5;
+        transition: width 0.08s linear;
+    }
+
     /* Custom Draggable Thumb */
     .custom-thumb {
         position: absolute;
@@ -258,6 +283,7 @@
         <span>Finished</span>
     </div>
     <div class="custom-track" id="track">
+        <div class="track-fill" id="trackFill"></div>
         <div class="custom-thumb disabled" id="thumb" tabindex="0"></div>
     </div>
 </div>
@@ -272,6 +298,7 @@
 <script>
     const thumb = document.getElementById('thumb');
     const track = document.getElementById('track');
+    const trackFill = document.getElementById('trackFill');
     const loadingState = document.getElementById('loadingState');
     const loadingBar = document.getElementById('loadingBar');
     const stages = [
@@ -332,6 +359,7 @@
         // Update Thumb Position
         const pct = (currentVal / 400) * 100;
         thumb.style.left = `${pct}%`;
+        trackFill.style.width = `${pct}%`;
 
         // Update Opacities
         const currentStageIndex = Math.floor(currentVal / 100);

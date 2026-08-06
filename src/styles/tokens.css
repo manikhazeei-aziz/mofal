@@ -1,0 +1,12 @@
+:root {
+  /* Colors (UX-DR1) */
+  --color-soot: #050505;
+  --color-bone: #f4f1ea;
+  --color-ember: #ff5e00;
+  --color-text: #1a1a1a;
+  --color-text-muted: #666666;
+
+  /* Typography (UX-DR3) */
+  --font-serif: "Lora", "Playfair Display", Georgia, serif;
+  --font-sans-condensed: "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif;
+}

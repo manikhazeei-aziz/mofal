@@ -21,7 +21,6 @@
         background-color: var(--color-black);
         font-family: var(--font-serif);
         overflow-x: hidden;
-        transition: background-color 0.5s ease;
     }
 
     /* Fixed container for the cinematic entrance */
@@ -54,12 +53,11 @@
         height: 10px;
         background-color: var(--color-ember);
         border-radius: 50%;
-        box-shadow: 0 0 20px 10px rgba(255, 94, 0, 0.4), 
+        box-shadow: 0 0 20px 10px rgba(255, 94, 0, 0.4),
                     inset 0 0 10px rgba(255, 255, 255, 0.8);
         transform: scale(1);
         transform-origin: center center;
         will-change: transform;
-        transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     @keyframes pulse {
@@ -93,8 +91,8 @@
         box-sizing: border-box;
         opacity: 0;
         color: var(--color-black);
-        transition: opacity 0.8s ease;
         overflow-y: auto;
+        will-change: opacity;
     }
 
     header {
@@ -164,12 +162,24 @@
         color: var(--color-black);
         border: 1px solid rgba(0,0,0,0.05);
     }
-    
+
     .piece-card.flagship {
         grid-column: span 2;
         grid-row: span 2;
         background: linear-gradient(135deg, #2a3c3c, #152222);
         color: #f4f1ea;
+    }
+
+    .piece-card.glazed {
+        background: linear-gradient(135deg, #879b9b, #5f7474);
+        color: #f4f1ea;
+    }
+
+    .piece-status.badge-sold {
+        color: var(--color-bone);
+        border: 1px solid rgba(244, 241, 234, 0.6);
+        display: inline-block;
+        padding: 2px 8px;
     }
 
     .piece-title {
@@ -256,10 +266,10 @@
                 </div>
             </div>
 
-            <a href="#" class="piece-card" style="background: linear-gradient(135deg, #879b9b, #5f7474); color: #fff;">
+            <a href="#" class="piece-card glazed">
                 <div>
                     <div class="piece-title">Ash Bowl</div>
-                    <div class="piece-status" style="color: #f4f1ea; border: 1px solid #f4f1ea; display: inline-block; padding: 2px 6px;">Sold</div>
+                    <div class="piece-status badge-sold">Sold</div>
                 </div>
             </a>
         </div>
@@ -277,33 +287,65 @@
         const kilnLog = document.getElementById('kilnLog');
         const maxScroll = window.innerHeight * 1.5;
 
-        window.addEventListener('scroll', () => {
-            let scrollY = window.scrollY;
-            
-            if (scrollY > 10) {
-                spyhole.classList.remove('pulsing');
-            } else {
-                spyhole.classList.add('pulsing');
-            }
+        // black -> bone, interpolated continuously instead of snapping at a threshold
+        const colorFrom = [5, 5, 5];
+        const colorTo = [244, 241, 234];
+        // Mechanical/optical curve per EXPERIENCE.md — deliberately weighted,
+        // not a "responsive UI" ease-out. This motion is a proxy for the
+        // passage of time, not a snappy interface reaction.
+        const mechanicalEase = t => {
+            // cubic-bezier(0.25, 1, 0.5, 1) approximation
+            const p = 1 - t;
+            return 1 - p * p * p;
+        };
 
-            let progress = Math.min(scrollY / maxScroll, 1);
-            let scaleVal = 1 + Math.pow(progress, 3) * 300; 
-            
+        let targetProgress = 0;
+        let renderedProgress = -1; // force first paint
+        let ticking = false;
+
+        function render(progress) {
+            // Exponential dilation of the spyhole, driven directly by scroll
+            // progress (per DESIGN.md: "expands exponentially").
+            const scaleVal = 1 + Math.pow(progress, 3) * 320;
             spyhole.style.transform = `scale(${scaleVal})`;
-            entranceText.style.opacity = 1 - (progress * 4);
 
-            if (progress > 0.6) {
-                document.body.style.backgroundColor = 'var(--color-bone)';
-                spyhole.style.opacity = 0; 
-                kilnLog.style.opacity = 1;
-                kilnLog.style.pointerEvents = 'auto';
-            } else {
-                document.body.style.backgroundColor = 'var(--color-black)';
-                spyhole.style.opacity = 1;
-                kilnLog.style.opacity = 0;
-                kilnLog.style.pointerEvents = 'none';
+            entranceText.style.opacity = Math.max(0, 1 - progress * 4);
+
+            // Crossfade the spyhole out against the log fading in, overlapping
+            // slightly so there's never a flash of empty black — but slow and
+            // weighted, not a quick UI transition.
+            const revealStart = 0.5, revealEnd = 0.9;
+            const reveal = Math.min(1, Math.max(0, (progress - revealStart) / (revealEnd - revealStart)));
+            const revealEased = mechanicalEase(reveal);
+
+            spyhole.style.opacity = 1 - revealEased;
+            kilnLog.style.opacity = revealEased;
+            kilnLog.style.pointerEvents = revealEased > 0.5 ? 'auto' : 'none';
+
+            const r = Math.round(colorFrom[0] + (colorTo[0] - colorFrom[0]) * revealEased);
+            const g = Math.round(colorFrom[1] + (colorTo[1] - colorFrom[1]) * revealEased);
+            const b = Math.round(colorFrom[2] + (colorTo[2] - colorFrom[2]) * revealEased);
+            document.body.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+
+            spyhole.classList.toggle('pulsing', progress < 0.02);
+        }
+
+        function onScroll() {
+            targetProgress = Math.min(window.scrollY / maxScroll, 1);
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(() => {
+                    if (targetProgress !== renderedProgress) {
+                        render(targetProgress);
+                        renderedProgress = targetProgress;
+                    }
+                    ticking = false;
+                });
             }
-        });
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        render(0);
     }
 </script>
 </body>

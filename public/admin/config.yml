@@ -1,0 +1,16 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+# Placeholder collection — full Firing/Piece schema (stage_media min-length-2,
+# callouts.note 80-char cap, status enum) is Story 1.2's scope, not this story's.
+collections:
+  - name: "firings"
+    label: "Firings"
+    folder: "src/content/firings"
+    create: true
+    fields:
+      - { label: "Title", name: "title", widget: "string" }

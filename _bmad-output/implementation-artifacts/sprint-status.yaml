@@ -1,0 +1,74 @@
+# generated: 2026-08-06
+# last_updated: 2026-08-06 (Story 1.1 moved to ready-for-dev; Epic 1 moved to in-progress)
+# project: mofal
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: {project-root}/_bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; sprint-status surfaces open ones
+
+generated: 2026-08-06
+last_updated: 2026-08-06 (Story 1.1 moved to review)
+project: mofal
+project_key: NOKEY
+tracking_system: file-system
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: in-progress
+  1-1-establish-project-scaffold-design-tokens: review
+  1-2-model-firing-piece-content-in-decap-cms: backlog
+  1-3-render-the-cinematic-entrance: backlog
+  1-4-dilate-from-entrance-into-the-kiln-log: backlog
+  1-5-skip-the-entrance-for-returning-visitors: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-render-the-kiln-log-grid: backlog
+  2-2-distinguish-lost-sold-and-archive-pieces-in-the-grid: backlog
+  2-3-paginate-older-firings: backlog
+  2-4-jump-the-archive-via-sticky-year-season-index: backlog
+  2-5-browse-by-type: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-load-the-unfiring-page-and-autoplay-becoming: backlog
+  3-2-reveal-the-manual-timeline-scrubber-after-autoplay: backlog
+  3-3-scrub-the-timeline-on-desktop-and-mobile: backlog
+  3-4-drift-forward-when-released-at-raw-clay: backlog
+  3-5-reveal-fingerprint-call-outs-and-provide-audio-control: backlog
+  3-6-emit-scrubber-engagement-analytics: backlog
+  epic-3-retrospective: optional
