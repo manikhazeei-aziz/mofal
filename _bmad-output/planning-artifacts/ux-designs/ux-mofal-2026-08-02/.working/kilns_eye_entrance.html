@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Kiln's Eye - Entrance Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --color-black: #050505;
+        --color-ember: #ff5e00;
+        --color-bone: #f4f1ea;
+        --font-serif: 'Lora', serif;
+        --font-sans: 'Oswald', sans-serif;
+    }
+    
+    body, html {
+        margin: 0;
+        padding: 0;
+        height: 300vh; /* Allow scrolling for the dilation effect */
+        background-color: var(--color-black);
+        font-family: var(--font-serif);
+        overflow-x: hidden;
+        transition: background-color 0.5s ease;
+    }
+
+    /* Fixed container for the cinematic entrance */
+    .entrance-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        pointer-events: none; /* Let scrolls pass through */
+    }
+
+    .spyhole-wrapper {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .spyhole {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background-color: var(--color-ember);
+        border-radius: 50%;
+        box-shadow: 0 0 20px 10px rgba(255, 94, 0, 0.4), 
+                    inset 0 0 10px rgba(255, 255, 255, 0.8);
+        transform: scale(1);
+        transform-origin: center center;
+        will-change: transform;
+        transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    @keyframes pulse {
+        0% { opacity: 0.8; box-shadow: 0 0 15px 5px rgba(255, 94, 0, 0.4); }
+        50% { opacity: 1; box-shadow: 0 0 30px 15px rgba(255, 94, 0, 0.6); }
+        100% { opacity: 0.8; box-shadow: 0 0 15px 5px rgba(255, 94, 0, 0.4); }
+    }
+    .pulsing {
+        animation: pulse 3s infinite ease-in-out;
+    }
+
+    .entrance-text {
+        margin-top: 40px;
+        font-family: var(--font-sans);
+        color: rgba(255, 255, 255, 0.7);
+        letter-spacing: 2px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        transition: opacity 0.3s ease;
+    }
+
+    /* The Kiln Log Content */
+    .kiln-log {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 5;
+        padding: 40px;
+        box-sizing: border-box;
+        opacity: 0;
+        color: var(--color-black);
+        transition: opacity 0.8s ease;
+        overflow-y: auto;
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 60px;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+        padding-bottom: 20px;
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    h1 {
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: 2rem;
+        margin: 0;
+    }
+
+    .nav-links {
+        font-family: var(--font-sans);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .journal-entry {
+        max-width: 1000px;
+        margin: 0 auto 60px auto;
+    }
+
+    .journal-meta {
+        font-family: var(--font-sans);
+        color: var(--color-ember);
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .journal-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin-bottom: 40px;
+    }
+
+    /* Piece Grid */
+    .piece-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+    }
+
+    .piece-card {
+        aspect-ratio: 4/5;
+        background-color: #e8e4db;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 20px;
+        position: relative;
+        text-decoration: none;
+        color: var(--color-black);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .piece-card.flagship {
+        grid-column: span 2;
+        grid-row: span 2;
+        background: linear-gradient(135deg, #2a3c3c, #152222);
+        color: #f4f1ea;
+    }
+
+    .piece-title {
+        font-family: var(--font-sans);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+    }
+
+    .piece-status {
+        font-size: 0.75rem;
+        font-family: var(--font-sans);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--color-ember);
+    }
+
+    /* Lost Piece Treatment (FR-4) */
+    .piece-card.lost {
+        filter: grayscale(100%);
+        opacity: 0.7;
+        pointer-events: none; /* No product page */
+        background: linear-gradient(135deg, #a08c75, #7a6652);
+        color: #fff;
+    }
+    .piece-card.lost .piece-status {
+        color: rgba(255,255,255,0.7);
+    }
+    
+    /* Reduced Motion Overrides */
+    @media (prefers-reduced-motion: reduce) {
+        body, html {
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .entrance-container {
+            display: none !important;
+        }
+        .kiln-log {
+            position: relative;
+            opacity: 1;
+            pointer-events: auto;
+            overflow-y: visible;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="entrance-container" id="entrance">
+    <div class="spyhole-wrapper">
+        <div class="spyhole pulsing" id="spyhole"></div>
+    </div>
+    <div class="entrance-text" id="entranceText">
+        Firing No. 17 is underway.
+    </div>
+</div>
+
+<div class="kiln-log" id="kilnLog">
+    <header>
+        <h1>The Kiln's Eye</h1>
+        <div class="nav-links">Journal &nbsp;&nbsp;/&nbsp;&nbsp; Browse by Type</div>
+    </header>
+    
+    <div class="journal-entry">
+        <div class="journal-meta">Firing No. 16 — Early Spring</div>
+        <div class="journal-text">
+            The kiln cooled slower than expected. I opened it this morning. The ash glazes moved beautifully on the bowls, but we lost two vases in the cooling—pinged right down the sides. They stay in the log. You can't erase the fire.
+        </div>
+        
+        <div class="piece-grid">
+            <a href="unfiring_scrubber.html" class="piece-card flagship">
+                <div>
+                    <div class="piece-title">Tall Ash Vase</div>
+                    <div class="piece-status">Flagship • Available</div>
+                </div>
+            </a>
+            
+            <div class="piece-card lost">
+                <div>
+                    <div class="piece-title">Lost Vase I</div>
+                    <div class="piece-status">Cracked in the cooling</div>
+                </div>
+            </div>
+
+            <a href="#" class="piece-card" style="background: linear-gradient(135deg, #879b9b, #5f7474); color: #fff;">
+                <div>
+                    <div class="piece-title">Ash Bowl</div>
+                    <div class="piece-status" style="color: #f4f1ea; border: 1px solid #f4f1ea; display: inline-block; padding: 2px 6px;">Sold</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    
+    if (prefersReducedMotion) {
+        document.body.style.backgroundColor = 'var(--color-bone)';
+    } else {
+        const spyhole = document.getElementById('spyhole');
+        const entranceText = document.getElementById('entranceText');
+        const kilnLog = document.getElementById('kilnLog');
+        const maxScroll = window.innerHeight * 1.5;
+
+        window.addEventListener('scroll', () => {
+            let scrollY = window.scrollY;
+            
+            if (scrollY > 10) {
+                spyhole.classList.remove('pulsing');
+            } else {
+                spyhole.classList.add('pulsing');
+            }
+
+            let progress = Math.min(scrollY / maxScroll, 1);
+            let scaleVal = 1 + Math.pow(progress, 3) * 300; 
+            
+            spyhole.style.transform = `scale(${scaleVal})`;
+            entranceText.style.opacity = 1 - (progress * 4);
+
+            if (progress > 0.6) {
+                document.body.style.backgroundColor = 'var(--color-bone)';
+                spyhole.style.opacity = 0; 
+                kilnLog.style.opacity = 1;
+                kilnLog.style.pointerEvents = 'auto';
+            } else {
+                document.body.style.backgroundColor = 'var(--color-black)';
+                spyhole.style.opacity = 1;
+                kilnLog.style.opacity = 0;
+                kilnLog.style.pointerEvents = 'none';
+            }
+        });
+    }
+</script>
+</body>
+</html>

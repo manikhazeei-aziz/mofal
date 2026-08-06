@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Kiln's Eye - Unfiring (Mobile Scroll Hijack)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --color-black: #050505;
+        --color-ember: #ff5e00;
+        --color-bone: #f4f1ea;
+        --font-serif: 'Lora', serif;
+        --font-sans: 'Oswald', sans-serif;
+    }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--color-bone);
+        font-family: var(--font-serif);
+        color: var(--color-black);
+        height: 500vh; 
+        overflow-x: hidden;
+    }
+
+    header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        z-index: 20;
+        background: linear-gradient(to bottom, rgba(244, 241, 234, 1) 0%, rgba(244, 241, 234, 0) 100%);
+    }
+
+    .back-link {
+        font-family: var(--font-sans);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-decoration: none;
+        color: var(--color-black);
+    }
+
+    /* Sticky Viewer Container */
+    .sticky-container {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-top: 40px;
+        box-sizing: border-box;
+    }
+
+    .viewer-container {
+        position: relative;
+        width: 90%;
+        max-width: 400px;
+        aspect-ratio: 4 / 5;
+        background-color: #e8e4db;
+        overflow: hidden;
+    }
+
+    .stage-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-sans);
+        font-size: 2rem;
+        color: rgba(0,0,0,0.3);
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        opacity: 0;
+        will-change: opacity;
+    }
+
+    #stage-0 { background: linear-gradient(135deg, #a08c75, #7a6652); } 
+    #stage-1 { background: linear-gradient(135deg, #b8a691, #8f7d69); } 
+    #stage-2 { background: linear-gradient(135deg, #d3c4b3, #ab9986); } 
+    #stage-3 { background: linear-gradient(135deg, #879b9b, #5f7474); } 
+    #stage-4 { background: linear-gradient(135deg, #2a3c3c, #152222); color: rgba(255,255,255,0.4); }
+
+    /* Loading State */
+    .loading-state {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--color-bone);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        font-family: var(--font-sans);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #888;
+        font-size: 0.85rem;
+    }
+    
+    .loading-bar-container {
+        width: 100px;
+        height: 2px;
+        background-color: rgba(0,0,0,0.1);
+        margin-top: 15px;
+        overflow: hidden;
+    }
+    .loading-bar {
+        height: 100%;
+        width: 0%;
+        background-color: var(--color-ember);
+        transition: width 0.1s linear;
+    }
+
+    /* Vertical Scroll Track indicator */
+    .scroll-indicator {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 40vh;
+        width: 2px;
+        background: rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .scroll-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ccc;
+        margin-left: -2px;
+    }
+
+    .scroll-thumb {
+        position: absolute;
+        width: 4px;
+        height: 30px;
+        background: var(--color-ember);
+        left: -1px;
+        top: 0;
+        border-radius: 2px;
+    }
+
+    /* Accessible 5-dot Fallback */
+    .dot-nav {
+        display: flex;
+        justify-content: space-between;
+        width: 90%;
+        max-width: 400px;
+        margin-top: 20px;
+    }
+    .nav-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+        outline-offset: 4px;
+        border: 2px solid rgba(0,0,0,0.1);
+    }
+    .nav-dot:focus, .nav-dot.active {
+        border-color: var(--color-ember);
+        background: var(--color-ember);
+    }
+
+    /* Mobile Instruction */
+    .instruction {
+        margin-top: 20px;
+        font-family: var(--font-sans);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #888;
+        text-align: center;
+    }
+
+</style>
+</head>
+<body>
+
+<header>
+    <a href="kilns_eye_entrance.html" class="back-link">← Kiln Log</a>
+</header>
+
+<div class="sticky-container">
+    <div class="viewer-container">
+        <div class="loading-state" id="loadingState">
+            Waiting for the kiln...
+            <div class="loading-bar-container">
+                <div class="loading-bar" id="loadingBar"></div>
+            </div>
+        </div>
+
+        <div class="stage-image" id="stage-0">Raw Earth</div>
+        <div class="stage-image" id="stage-1">Thrown</div>
+        <div class="stage-image" id="stage-2">Bisque</div>
+        <div class="stage-image" id="stage-3">Glaze</div>
+        <div class="stage-image" id="stage-4" style="opacity: 1;">Finished</div>
+    </div>
+    
+    <div class="dot-nav">
+        <div class="nav-dot active" tabindex="0" data-stage="0"></div>
+        <div class="nav-dot" tabindex="0" data-stage="1"></div>
+        <div class="nav-dot" tabindex="0" data-stage="2"></div>
+        <div class="nav-dot" tabindex="0" data-stage="3"></div>
+        <div class="nav-dot" tabindex="0" data-stage="4"></div>
+    </div>
+
+    <div class="scroll-indicator" id="scrollIndicator">
+        <div class="scroll-dot"></div>
+        <div class="scroll-dot"></div>
+        <div class="scroll-dot"></div>
+        <div class="scroll-dot"></div>
+        <div class="scroll-dot"></div>
+        <div class="scroll-thumb" id="scrollThumb"></div>
+    </div>
+
+    <div class="instruction" id="instruction">Scroll to unmake</div>
+</div>
+
+<script>
+    const stages = [
+        document.getElementById('stage-0'),
+        document.getElementById('stage-1'),
+        document.getElementById('stage-2'),
+        document.getElementById('stage-3'),
+        document.getElementById('stage-4')
+    ];
+    const thumb = document.getElementById('scrollThumb');
+    const loadingState = document.getElementById('loadingState');
+    const loadingBar = document.getElementById('loadingBar');
+    const navDots = document.querySelectorAll('.nav-dot');
+    
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let allowManualScroll = false;
+    let currentVal = 400;
+
+    // Loading Simulation
+    let loadProgress = 0;
+    document.body.style.overflowY = 'hidden'; // Lock native scroll initially
+    window.scrollTo(0, 0);
+
+    const loadInterval = setInterval(() => {
+        loadProgress += 5;
+        loadingBar.style.width = `${loadProgress}%`;
+        if (loadProgress >= 100) {
+            clearInterval(loadInterval);
+            loadingState.style.display = 'none';
+            if (prefersReducedMotion) {
+                // Snap immediately to end
+                setupReducedMotion();
+            } else {
+                runAutoplay();
+            }
+        }
+    }, 50);
+
+    function setupReducedMotion() {
+        document.body.style.height = '100vh';
+        document.body.style.overflowY = 'auto'; // Re-enable normal scroll if needed
+        document.getElementById('scrollIndicator').style.display = 'none';
+        document.getElementById('instruction').style.display = 'none';
+        currentVal = 400;
+        updateUI();
+    }
+
+    function runAutoplay() {
+        const maxScroll = document.body.scrollHeight - window.innerHeight;
+        let animatedScrollY = 0;
+        
+        const playInterval = setInterval(() => {
+            animatedScrollY += (maxScroll / 150); // Roughly 2.5 seconds (150 frames at 60fps)
+            
+            if (animatedScrollY >= maxScroll) {
+                animatedScrollY = maxScroll;
+                clearInterval(playInterval);
+                allowManualScroll = true;
+                document.body.style.overflowY = 'auto';
+            }
+            
+            window.scrollTo(0, animatedScrollY);
+            updateUIFromScroll(animatedScrollY, maxScroll);
+        }, 16);
+    }
+
+    function updateUIFromScroll(scrollY, maxScroll) {
+        if (maxScroll <= 0) return;
+        currentVal = (scrollY / maxScroll) * 400;
+        
+        // Thumb indicator
+        thumb.style.top = `${(scrollY / maxScroll) * (100 - (30/window.innerHeight*100))}%`;
+        
+        updateUI();
+    }
+
+    function updateUI() {
+        const currentStageIndex = Math.floor(currentVal / 100);
+        const nextStageIndex = currentStageIndex + 1;
+        const progressIntoNext = (currentVal % 100) / 100;
+
+        stages.forEach(s => s.style.opacity = 0);
+        if (currentStageIndex < 5) stages[currentStageIndex].style.opacity = 1 - progressIntoNext;
+        if (nextStageIndex < 5) stages[nextStageIndex].style.opacity = progressIntoNext;
+        if (currentVal >= 399) stages[4].style.opacity = 1;
+
+        // Update dot nav
+        navDots.forEach(dot => dot.classList.remove('active'));
+        if(currentStageIndex < 5) navDots[currentStageIndex].classList.add('active');
+        if (currentVal === 400) {
+            navDots[4].classList.add('active');
+            navDots[3].classList.remove('active');
+        }
+    }
+
+    window.addEventListener('scroll', () => {
+        if (prefersReducedMotion) return; // scroll maps to nothing
+        if (!allowManualScroll) return;
+        const maxScroll = document.body.scrollHeight - window.innerHeight;
+        updateUIFromScroll(window.scrollY, maxScroll);
+    });
+
+    // Accessible Dot Fallbacks (Click to jump stages)
+    navDots.forEach(dot => {
+        dot.addEventListener('click', (e) => {
+            const stage = parseInt(e.target.getAttribute('data-stage'));
+            currentVal = stage * 100;
+            
+            if (prefersReducedMotion) {
+                updateUI();
+            } else if (allowManualScroll) {
+                const maxScroll = document.body.scrollHeight - window.innerHeight;
+                const targetScrollY = (currentVal / 400) * maxScroll;
+                window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
+            }
+        });
+        
+        dot.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.target.click();
+            }
+        });
+    });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Kiln's Eye - Unfiring Scrubber (Desktop)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --color-black: #050505;
+        --color-ember: #ff5e00;
+        --color-bone: #f4f1ea;
+        --font-serif: 'Lora', serif;
+        --font-sans: 'Oswald', sans-serif;
+    }
+    
+    body {
+        margin: 0;
+        padding: 40px;
+        background-color: var(--color-bone);
+        font-family: var(--font-serif);
+        color: var(--color-black);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100vh;
+        box-sizing: border-box;
+    }
+
+    header {
+        width: 100%;
+        max-width: 600px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 20px;
+    }
+
+    .back-link {
+        font-family: var(--font-sans);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-decoration: none;
+        color: var(--color-black);
+    }
+
+    /* Stage Viewer */
+    .viewer-container {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        aspect-ratio: 4 / 5;
+        background-color: #e8e4db;
+        overflow: hidden;
+        margin-bottom: 40px;
+    }
+
+    .stage-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-sans);
+        font-size: 2rem;
+        color: rgba(0,0,0,0.3);
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        opacity: 0;
+        pointer-events: none;
+        /* No transition here. Driven entirely by JS to ensure immediate response to scrubber */
+    }
+
+    #stage-0 { background: linear-gradient(135deg, #a08c75, #7a6652); } 
+    #stage-1 { background: linear-gradient(135deg, #b8a691, #8f7d69); } 
+    #stage-2 { background: linear-gradient(135deg, #d3c4b3, #ab9986); } 
+    #stage-3 { background: linear-gradient(135deg, #879b9b, #5f7474); } 
+    #stage-4 { background: linear-gradient(135deg, #2a3c3c, #152222); color: rgba(255,255,255,0.4); pointer-events: none; }
+
+    /* Fingerprint Callout */
+    .fingerprint {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        top: 60%;
+        left: 45%;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+    #stage-4:hover .fingerprint { opacity: 1; }
+    
+    .fingerprint-tooltip {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #fff;
+        color: #000;
+        padding: 6px 12px;
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+    }
+    .fingerprint:hover .fingerprint-tooltip { opacity: 1; }
+
+    /* Loading State */
+    .loading-state {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--color-bone);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        font-family: var(--font-sans);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #888;
+        font-size: 0.85rem;
+    }
+    
+    .loading-bar-container {
+        width: 100px;
+        height: 2px;
+        background-color: rgba(0,0,0,0.1);
+        margin-top: 15px;
+        overflow: hidden;
+    }
+    .loading-bar {
+        height: 100%;
+        width: 0%;
+        background-color: var(--color-ember);
+        transition: width 0.1s linear;
+    }
+
+    /* Custom Scrubber Track */
+    .scrubber-wrapper {
+        width: 100%;
+        max-width: 600px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .timeline-labels {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        color: #888;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+    }
+
+    .custom-track {
+        width: 100%;
+        height: 2px;
+        background: rgba(0,0,0,0.1);
+        position: relative;
+    }
+
+    /* Custom Draggable Thumb */
+    .custom-thumb {
+        position: absolute;
+        top: -7px; /* (16-2)/2 */
+        left: 100%;
+        width: 16px;
+        height: 16px;
+        margin-left: -8px;
+        border-radius: 50%;
+        background: var(--color-ember);
+        box-shadow: 0 0 5px rgba(255, 94, 0, 0.5);
+        cursor: grab;
+        touch-action: none; /* Prevent browser handling on touch */
+    }
+    
+    .custom-thumb:active {
+        cursor: grabbing;
+    }
+    .custom-thumb.disabled {
+        background: #ccc;
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+
+    /* Accessible 5-dot Fallback */
+    .dot-nav {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 600px;
+        position: relative;
+        top: -24px;
+        pointer-events: none; /* Let clicks pass to dots */
+    }
+    .nav-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: transparent;
+        pointer-events: auto;
+        cursor: pointer;
+        outline-offset: 4px;
+    }
+    .nav-dot:focus {
+        outline: 2px solid var(--color-ember);
+    }
+
+</style>
+</head>
+<body>
+
+<header>
+    <a href="kilns_eye_entrance.html" class="back-link">← Kiln Log</a>
+</header>
+
+<div class="viewer-container">
+    <div class="loading-state" id="loadingState">
+        Waiting for the kiln...
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="loadingBar"></div>
+        </div>
+    </div>
+
+    <div class="stage-image" id="stage-0">Raw Earth</div>
+    <div class="stage-image" id="stage-1">Thrown</div>
+    <div class="stage-image" id="stage-2">Bisque</div>
+    <div class="stage-image" id="stage-3">Glaze</div>
+    <div class="stage-image" id="stage-4">
+        Finished
+        <div class="fingerprint">
+            <div class="fingerprint-tooltip">Thumb drag</div>
+        </div>
+    </div>
+</div>
+
+<div class="scrubber-wrapper">
+    <div class="timeline-labels">
+        <span>Raw</span>
+        <span>Finished</span>
+    </div>
+    <div class="custom-track" id="track">
+        <div class="custom-thumb disabled" id="thumb" tabindex="0"></div>
+    </div>
+</div>
+<div class="dot-nav">
+    <div class="nav-dot" tabindex="0" data-val="0"></div>
+    <div class="nav-dot" tabindex="0" data-val="100"></div>
+    <div class="nav-dot" tabindex="0" data-val="200"></div>
+    <div class="nav-dot" tabindex="0" data-val="300"></div>
+    <div class="nav-dot" tabindex="0" data-val="400"></div>
+</div>
+
+<script>
+    const thumb = document.getElementById('thumb');
+    const track = document.getElementById('track');
+    const loadingState = document.getElementById('loadingState');
+    const loadingBar = document.getElementById('loadingBar');
+    const stages = [
+        document.getElementById('stage-0'),
+        document.getElementById('stage-1'),
+        document.getElementById('stage-2'),
+        document.getElementById('stage-3'),
+        document.getElementById('stage-4')
+    ];
+    const navDots = document.querySelectorAll('.nav-dot');
+
+    let currentVal = 400; // 0 to 400
+    let isDragging = false;
+    let isAutoplaying = true;
+    let autoDriftInterval = null;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Loading Simulation
+    let loadProgress = 0;
+    const loadInterval = setInterval(() => {
+        loadProgress += 5;
+        loadingBar.style.width = `${loadProgress}%`;
+        if (loadProgress >= 100) {
+            clearInterval(loadInterval);
+            loadingState.style.display = 'none';
+            if (prefersReducedMotion) {
+                // Snap immediately to end
+                currentVal = 400;
+                applyValue();
+                thumb.classList.remove('disabled');
+                isAutoplaying = false;
+            } else {
+                runAutoplay();
+            }
+        }
+    }, 50);
+
+    function runAutoplay() {
+        currentVal = 0;
+        applyValue();
+        
+        const playInterval = setInterval(() => {
+            currentVal += 2.5;
+            applyValue();
+            
+            if (currentVal >= 400) {
+                currentVal = 400;
+                applyValue();
+                clearInterval(playInterval);
+                thumb.classList.remove('disabled');
+                isAutoplaying = false;
+            }
+        }, 16);
+    }
+
+    function applyValue() {
+        // Update Thumb Position
+        const pct = (currentVal / 400) * 100;
+        thumb.style.left = `${pct}%`;
+
+        // Update Opacities
+        const currentStageIndex = Math.floor(currentVal / 100);
+        const nextStageIndex = currentStageIndex + 1;
+        const progressIntoNext = (currentVal % 100) / 100;
+
+        stages.forEach(s => s.style.opacity = 0);
+        if (currentStageIndex < 5) stages[currentStageIndex].style.opacity = 1 - progressIntoNext;
+        if (nextStageIndex < 5) stages[nextStageIndex].style.opacity = progressIntoNext;
+        
+        if (currentVal === 400) {
+            stages[4].style.opacity = 1;
+            stages[4].style.pointerEvents = 'auto';
+        } else {
+            stages[4].style.pointerEvents = 'none';
+        }
+    }
+
+    // Custom Drag Logic with Haptic Resistance
+    let startX = 0;
+    let startVal = 0;
+
+    thumb.addEventListener('mousedown', dragStart);
+    thumb.addEventListener('touchstart', dragStart, {passive: false});
+
+    function dragStart(e) {
+        if (isAutoplaying) return;
+        isDragging = true;
+        startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        startVal = currentVal;
+        clearInterval(autoDriftInterval);
+        
+        document.addEventListener('mousemove', dragMove);
+        document.addEventListener('touchmove', dragMove, {passive: false});
+        document.addEventListener('mouseup', dragEnd);
+        document.addEventListener('touchend', dragEnd);
+    }
+
+    function dragMove(e) {
+        if (!isDragging) return;
+        e.preventDefault(); // Prevent default mobile behavior like scrolling
+        
+        const currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        const deltaX = currentX - startX;
+        
+        // Track width in pixels maps to 400 units
+        const trackWidth = track.getBoundingClientRect().width;
+        const unitsPerPixel = 400 / trackWidth;
+        
+        let deltaUnits = deltaX * unitsPerPixel;
+
+        // Apply Haptic Resistance (Non-linear Mapping)
+        // Pulling backwards (left, negative delta) feels heavier
+        if (deltaUnits < 0) {
+            // Stronger resistance the further you pull in one stroke
+            deltaUnits = deltaUnits * 0.4; 
+        }
+
+        currentVal = Math.max(0, Math.min(400, startVal + deltaUnits));
+        applyValue();
+    }
+
+    function dragEnd() {
+        isDragging = false;
+        document.removeEventListener('mousemove', dragMove);
+        document.removeEventListener('touchmove', dragMove);
+        document.removeEventListener('mouseup', dragEnd);
+        document.removeEventListener('touchend', dragEnd);
+
+        // Auto-drift forward if left at 0 (FR-8)
+        if (currentVal === 0) {
+            autoDriftInterval = setInterval(() => {
+                currentVal += 0.5;
+                applyValue();
+                if (currentVal >= 30) clearInterval(autoDriftInterval);
+            }, 30);
+        }
+    }
+
+    // Accessible Dot Fallbacks
+    navDots.forEach(dot => {
+        dot.addEventListener('click', (e) => {
+            if(isAutoplaying) return;
+            clearInterval(autoDriftInterval);
+            currentVal = parseInt(e.target.getAttribute('data-val'));
+            applyValue();
+        });
+        dot.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.target.click();
+            }
+        });
+    });
+
+    // Keyboard support for thumb
+    thumb.addEventListener('keydown', (e) => {
+        if(isAutoplaying) return;
+        clearInterval(autoDriftInterval);
+        if (e.key === 'ArrowLeft') {
+            currentVal = Math.max(0, currentVal - 10);
+            applyValue();
+        } else if (e.key === 'ArrowRight') {
+            currentVal = Math.min(400, currentVal + 10);
+            applyValue();
+        }
+    });
+
+</script>
+</body>
+</html>
